@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/context'
 import { AuthLayout } from '../components/AuthLayout'
 import { Field } from '../components/Field'
@@ -8,6 +8,7 @@ import { describeError } from '../lib/errors'
 export function RegisterPage() {
   const { register } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [displayName, setDisplayName] = useState('')
   const [handle, setHandle] = useState('')
   const [email, setEmail] = useState('')
@@ -26,7 +27,8 @@ export function RegisterPage() {
         email: email.trim(),
         password,
       })
-      navigate('/', { replace: true })
+      const destination = (location.state as { from?: string } | null)?.from ?? '/'
+      navigate(destination, { replace: true })
     } catch (caught) {
       setError(describeError(caught, 'Não foi possível criar a conta. Confira os dados e tente de novo.'))
     } finally {

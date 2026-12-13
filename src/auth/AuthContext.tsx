@@ -10,6 +10,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<Account | null>(null)
   const [status, setStatus] = useState<Status>('loading')
 
+  const resetPersonalizedQueries = useCallback(() => {
+    void queryClient.resetQueries({
+      predicate: (query) => ['feed', 'thread', 'follow-stats', 'discovery', 'profile-list'].includes(String(query.queryKey[0])),
+    })
+  }, [queryClient])
+
   // Se a API não conseguir renovar a sessão no meio de uma requisição, voltamos para a tela de entrada.
   useEffect(() => {
     setSessionLostHandler(() => {
@@ -31,6 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const me = await authApi.me()
         if (!cancelled) {
+          resetPersonalizedQueries()
           setAccount(me)
           setStatus('authenticated')
         }
@@ -42,14 +49,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [resetPersonalizedQueries])
 
   const login = useCallback(async (identifier: string, password: string) => {
     await authApi.login(identifier, password)
     const me = await authApi.me()
+    resetPersonalizedQueries()
     setAccount(me)
     setStatus('authenticated')
-  }, [])
+  }, [resetPersonalizedQueries])
 
   const register = useCallback(
     async (input: RegisterInput) => {

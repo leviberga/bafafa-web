@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 const rotate = (angle: string, delay: string) => ({ '--r': angle, '--d': delay }) as CSSProperties
 
@@ -11,6 +11,7 @@ interface AuthLayoutProps {
 
 /** A tela de entrada é o único lugar com o cartaz: aqui a marca fala alto, o resto do app fica quieto. */
 export function AuthLayout({ title, footer, children }: AuthLayoutProps) {
+  const location = useLocation()
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
       <section
@@ -42,7 +43,7 @@ export function AuthLayout({ title, footer, children }: AuthLayoutProps) {
           {children}
           <p className="mt-8">
             {footer.question}{' '}
-            <Link to={footer.to} className="font-bold text-cobalto underline underline-offset-4">
+            <Link to={footer.to} state={location.state} className="font-bold text-cobalto underline underline-offset-4">
               {footer.linkLabel}
             </Link>
           </p>

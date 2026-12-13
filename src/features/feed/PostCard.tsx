@@ -4,7 +4,7 @@ import { Avatar } from '../../components/Avatar'
 import { HeartIcon, ReplyIcon, RepostIcon } from '../../components/icons'
 import { formatFull, formatRelative } from '../../lib/format'
 import type { PostCardData, ReplyContext, TimelineItem } from '../../lib/types'
-import { useToggleLike, useToggleRepost } from './queries'
+import { usePostActions } from './usePostActions'
 
 interface ActionButtonProps {
   label: string
@@ -24,7 +24,7 @@ function ActionButton({ label, count, active, activeClass, disabled, onClick, ch
       aria-pressed={active}
       disabled={disabled}
       onClick={onClick}
-      className={`flex items-center gap-2 rounded-md px-2 py-1 font-semibold hover:bg-tinta/5 disabled:opacity-60 ${active ? activeClass : 'text-tinta/65'}`}
+      className={`flex min-h-11 items-center gap-2 rounded-md px-2 py-1 font-semibold hover:bg-tinta/5 disabled:opacity-60 ${active ? activeClass : 'text-tinta/65'}`}
     >
       {children}
       <span className="tabular-nums">{count}</span>
@@ -35,8 +35,7 @@ function ActionButton({ label, count, active, activeClass, disabled, onClick, ch
 /** Curtir, repostar e responder (que leva à página do post). */
 function PostActions({ post }: { post: PostCardData }) {
   const { engagement } = post
-  const like = useToggleLike()
-  const repost = useToggleRepost()
+  const actions = usePostActions(post)
 
   return (
     <div className="-ml-2 flex gap-4">
@@ -45,8 +44,8 @@ function PostActions({ post }: { post: PostCardData }) {
         count={engagement.likeCount}
         active={engagement.likedByMe}
         activeClass="text-pitanga"
-        disabled={like.isPending}
-        onClick={() => like.mutate({ postId: post.id, active: engagement.likedByMe })}
+        disabled={actions.likePending}
+        onClick={actions.like}
       >
         <HeartIcon filled={engagement.likedByMe} />
       </ActionButton>
@@ -55,18 +54,20 @@ function PostActions({ post }: { post: PostCardData }) {
         count={engagement.repostCount}
         active={engagement.repostedByMe}
         activeClass="text-mate"
-        disabled={repost.isPending}
-        onClick={() => repost.mutate({ postId: post.id, active: engagement.repostedByMe })}
+        disabled={actions.repostPending}
+        onClick={actions.repost}
       >
         <RepostIcon />
       </ActionButton>
-      <Link
-        to={`/post/${post.id}`}
+      <button
+        type="button"
+        disabled={actions.isLoading}
+        onClick={actions.reply}
         aria-label="Responder"
-        className="flex items-center rounded-md px-2 py-1 text-tinta/65 hover:bg-tinta/5"
+        className="flex min-h-11 items-center rounded-md px-2 py-1 text-tinta/65 hover:bg-tinta/5 disabled:opacity-60"
       >
         <ReplyIcon />
-      </Link>
+      </button>
     </div>
   )
 }

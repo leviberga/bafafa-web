@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useAuth } from '../../auth/context'
+import { useRequireAccount } from '../../auth/useRequireAccount'
 import { Avatar } from '../../components/Avatar'
 import { describeError } from '../../lib/errors'
 
@@ -25,6 +26,7 @@ interface ComposerProps {
 
 export function Composer({ label, placeholder, buttonLabel, pendingLabel, errorFallback, mutation }: ComposerProps) {
   const { account } = useAuth()
+  const { runWithAccount, isLoading } = useRequireAccount()
   const [text, setText] = useState('')
 
   const remaining = MAX_LENGTH - text.length
@@ -32,7 +34,7 @@ export function Composer({ label, placeholder, buttonLabel, pendingLabel, errorF
 
   function publish() {
     if (!canPublish) return
-    mutation.mutate(text.trim(), { onSuccess: () => setText('') })
+    runWithAccount(() => mutation.mutate(text.trim(), { onSuccess: () => setText('') }))
   }
 
   function handleSubmit(event: FormEvent) {
@@ -45,6 +47,21 @@ export function Composer({ label, placeholder, buttonLabel, pendingLabel, errorF
       event.preventDefault()
       publish()
     }
+  }
+
+  if (!account) {
+    return (
+      <div className="border-b border-tinta/15 px-4 py-4">
+        <button
+          type="button"
+          disabled={isLoading}
+          onClick={() => runWithAccount(() => {})}
+          className="min-h-11 rounded-md bg-cobalto px-5 py-2 font-bold text-white hover:bg-cobalto/90 disabled:opacity-50"
+        >
+          {buttonLabel}
+        </button>
+      </div>
+    )
   }
 
   return (
