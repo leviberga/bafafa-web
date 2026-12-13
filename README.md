@@ -38,6 +38,10 @@ Outros comandos: `npm run build` (checagem de tipos e build de produção), `npm
 
 **Página do post.** O post aberto e as respostas vêm dos endpoints hidratados da timeline (`/timeline/posts/{id}` e `/timeline/posts/{id}/replies`), não de `/posts/{id}`, que só devolve o `authorId`. O post em destaque fica num cache separado do dos feeds, e curtir ou repostar atualiza os dois. A página mostra o post a que ele responde (ou avisa que foi apagado), e cada resposta abre a própria página, o que permite navegar conversas em profundidade.
 
+**Navegação pública.** Perfis, posts, busca e `/explorar` podem ser abertos sem conta e não esperam a restauração da sessão. Ações que exigem conta levam ao login e preservam a página de origem; após restaurar ou iniciar a sessão, os dados personalizados são recarregados.
+
+**Descoberta.** Explorar usa o mesmo feed paginado dos perfis. A busca de pessoas espera 300 ms após a digitação e exige dois caracteres; sugestões aparecem apenas com sessão ativa. Busca e sugestões recebem `{ items }` da API e guardam a lista no cache. As listas de seguidores e de quem um perfil segue usam paginação por cursor. O estado de seguir é atualizado nos resultados e listas e reconciliado com a API.
+
 **Mensagens de erro que dizem o que fazer.** `lib/errors.ts` traduz erros da API (limite de requisições com o `Retry-After`, sessão expirada, servidor fora do ar) em frases úteis para a pessoa.
 
 ## Identidade visual
@@ -51,6 +55,7 @@ src/
 ├── lib/            // cliente HTTP (api.ts), endpoints, tipos, erros e formatação
 ├── auth/           // contexto de sessão e rotas protegidas
 ├── components/     // layout, avatar, campos, ícones, marca
+├── features/discovery/ // busca e sugestões de pessoas
 ├── features/feed/    // consultas, lista de posts, compositor e cartão de post
 ├── features/profile/ // cabeçalho do perfil, seguir e edição
 ├── features/thread/  // consultas da página do post e das respostas
@@ -65,7 +70,8 @@ src/
 - [x] Curtir e repostar
 - [x] Página de perfil (`/perfil/:handle`): posts da pessoa, seguir e deixar de seguir, contagens e edição do próprio perfil
 - [x] Página do post (`/post/:id`): post em destaque, contexto de "em resposta a", compositor de resposta e lista de respostas
-- [ ] Perfis públicos para quem não entrou (o backend já os expõe; o front ainda exige login)
+- [x] Navegação pública em perfis, posts e Explorar
+- [x] Feed Explorar, busca de pessoas, sugestões e listas de seguidores e seguindo
 - [ ] Notificações de erro (toasts) para falhas em curtir e repostar
 - [ ] Testes de componentes
 - [ ] Deploy

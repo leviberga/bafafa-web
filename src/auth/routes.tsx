@@ -1,4 +1,4 @@
-import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from './context'
 
 function Loading() {
@@ -9,13 +9,12 @@ function Loading() {
   )
 }
 
-/** Telas que exigem login: quem não entrou vai para /entrar. */
+/** A página inicial exige login. */
 export function RequireAuth() {
   const { status } = useAuth()
-  const location = useLocation()
 
   if (status === 'loading') return <Loading />
-  if (status === 'anonymous') return <Navigate to="/entrar" replace state={{ from: location.pathname }} />
+  if (status === 'anonymous') return <Navigate to="/explorar" replace />
   return <Outlet />
 }
 

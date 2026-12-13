@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Avatar } from '../../components/Avatar'
 import { describeError } from '../../lib/errors'
 import { formatJoined } from '../../lib/format'
 import type { Profile } from '../../lib/types'
 import { EditProfileForm } from './EditProfileForm'
-import { useFollowStats, useToggleFollow } from './queries'
+import { useFollowStats } from './queries'
+import { useFollowAction } from './useFollowAction'
 
 interface ProfileHeaderProps {
   profile: Profile
@@ -14,8 +16,8 @@ interface ProfileHeaderProps {
 export function ProfileHeader({ profile, isSelf }: ProfileHeaderProps) {
   const [editing, setEditing] = useState(false)
   const stats = useFollowStats(profile.handle)
-  const toggleFollow = useToggleFollow(profile.handle)
   const following = stats.data?.followedByMe ?? false
+  const { toggleFollow, disabled, follow } = useFollowAction(profile.handle, following, !!stats.data)
 
   return (
     <section aria-label="Perfil" className="border-b border-tinta/15">
@@ -42,8 +44,8 @@ export function ProfileHeader({ profile, isSelf }: ProfileHeaderProps) {
               type="button"
               aria-pressed={following}
               aria-label={following ? `Deixar de seguir @${profile.handle}` : `Seguir @${profile.handle}`}
-              disabled={!stats.data || toggleFollow.isPending}
-              onClick={() => toggleFollow.mutate(following)}
+              disabled={disabled}
+              onClick={follow}
               className={`group min-w-36 rounded-md px-5 py-2 font-bold disabled:opacity-50 ${
                 following
                   ? 'border-2 border-tinta hover:border-pitanga hover:text-pitanga'
@@ -85,16 +87,16 @@ export function ProfileHeader({ profile, isSelf }: ProfileHeaderProps) {
 
             <p className="mt-3 text-sm text-tinta/65">Entrou em {formatJoined(profile.createdAt)}</p>
 
-            <dl className="mt-3 flex gap-5">
-              <div className="flex gap-1.5">
-                <dd className="order-1 font-bold tabular-nums">{stats.data?.followingCount ?? '–'}</dd>
-                <dt className="order-2 text-tinta/65">Seguindo</dt>
-              </div>
-              <div className="flex gap-1.5">
-                <dd className="order-1 font-bold tabular-nums">{stats.data?.followerCount ?? '–'}</dd>
-                <dt className="order-2 text-tinta/65">Seguidores</dt>
-              </div>
-            </dl>
+            <div className="mt-3 flex gap-5">
+              <Link to={`/perfil/${profile.handle}/seguindo`} className="flex min-h-11 items-center gap-1.5 hover:underline">
+                <span className="font-bold tabular-nums">{stats.data?.followingCount ?? '–'}</span>
+                <span className="text-tinta/65">Seguindo</span>
+              </Link>
+              <Link to={`/perfil/${profile.handle}/seguidores`} className="flex min-h-11 items-center gap-1.5 hover:underline">
+                <span className="font-bold tabular-nums">{stats.data?.followerCount ?? '–'}</span>
+                <span className="text-tinta/65">Seguidores</span>
+              </Link>
+            </div>
           </>
         )}
       </div>
