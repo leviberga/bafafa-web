@@ -59,6 +59,23 @@ export interface Profile {
   createdAt: string
 }
 
+export interface ProfileCard {
+  id: string
+  handle: string
+  displayName: string
+  bio: string | null
+  followedByMe: boolean
+}
+
+export interface DiscoveryPage {
+  items: ProfileCard[]
+}
+
+export interface ProfilePage {
+  items: ProfileCard[]
+  nextCursor: string | null
+}
+
 export interface UpdateProfileInput {
   displayName: string
   bio: string

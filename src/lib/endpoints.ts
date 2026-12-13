@@ -2,9 +2,12 @@ import { request, setAccessToken } from './api'
 import type {
   Account,
   CreatedPost,
+  DiscoveryPage,
   FollowStats,
   PostThread,
   Profile,
+  ProfileCard,
+  ProfilePage,
   RegisterInput,
   TimelinePage,
   UpdateProfileInput,
@@ -49,6 +52,9 @@ export const timelineApi = {
   home(cursor?: string) {
     return request<TimelinePage>(`/timeline/home?${pageQuery(cursor)}`)
   },
+  explore(cursor?: string) {
+    return request<TimelinePage>(`/timeline/explore?${pageQuery(cursor)}`)
+  },
   post(id: string) {
     return request<PostThread>(`/timeline/posts/${encodeURIComponent(id)}`)
   },
@@ -67,6 +73,12 @@ export const profilesApi = {
   followStats(handle: string) {
     return request<FollowStats>(`/profiles/${encodeURIComponent(handle)}/follow-stats`)
   },
+  followers(handle: string, cursor?: string) {
+    return request<ProfilePage>(`/profiles/${encodeURIComponent(handle)}/followers?${pageQuery(cursor)}`)
+  },
+  following(handle: string, cursor?: string) {
+    return request<ProfilePage>(`/profiles/${encodeURIComponent(handle)}/following?${pageQuery(cursor)}`)
+  },
   follow(handle: string) {
     return request<void>(`/profiles/${encodeURIComponent(handle)}/follow`, { method: 'PUT' })
   },
@@ -75,6 +87,23 @@ export const profilesApi = {
   },
   updateMe(input: UpdateProfileInput) {
     return request<Profile>('/profiles/me', { method: 'PUT', body: input })
+  },
+}
+
+async function discoveryItems(path: string): Promise<ProfileCard[]> {
+  const page = await request<DiscoveryPage>(path)
+  if (!page || !Array.isArray(page.items)) {
+    throw new Error('Resposta inválida da API de descoberta.')
+  }
+  return page.items
+}
+
+export const discoveryApi = {
+  people(query: string) {
+    return discoveryItems(`/discovery/people?${new URLSearchParams({ q: query })}`)
+  },
+  suggestions() {
+    return discoveryItems('/discovery/suggestions')
   },
 }
 

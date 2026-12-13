@@ -1,11 +1,23 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { profilesApi } from '../../lib/endpoints'
-import type { FollowStats, UpdateProfileInput } from '../../lib/types'
+import type { FollowStats, ProfileCard, ProfilePage, UpdateProfileInput } from '../../lib/types'
 import { feedRootKey, homeFeedKey } from '../feed/queries'
 
 const followStatsRootKey = ['follow-stats'] as const
 export const profileKey = (handle: string) => ['profile', handle] as const
 export const followStatsKey = (handle: string) => ['follow-stats', handle] as const
+export const profileListRootKey = ['profile-list'] as const
+export const discoveryRootKey = ['discovery'] as const
+
+export function useProfileList(handle: string, kind: 'followers' | 'following') {
+  return useInfiniteQuery({
+    queryKey: [...profileListRootKey, handle, kind],
+    queryFn: ({ pageParam }) => profilesApi[kind](handle, pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+    enabled: handle.length > 0,
+  })
+}
 
 export function useProfile(handle: string) {
   return useQuery({
@@ -27,7 +39,7 @@ export function useFollowStats(handle: string) {
 export function useToggleFollow(handle: string) {
   const queryClient = useQueryClient()
 
-  const adjust = (following: boolean) =>
+  const adjust = (following: boolean) => {
     queryClient.setQueryData<FollowStats>(
       followStatsKey(handle),
       (stats) =>
@@ -37,6 +49,17 @@ export function useToggleFollow(handle: string) {
           followerCount: Math.max(0, stats.followerCount + (following ? 1 : -1)),
         },
     )
+    const update = (profiles: ProfileCard[]) =>
+      profiles.map((profile) => profile.handle.toLowerCase() === handle.toLowerCase()
+        ? { ...profile, followedByMe: following }
+        : profile)
+    queryClient.setQueriesData<ProfileCard[]>({ queryKey: discoveryRootKey }, (profiles) =>
+      profiles && update(profiles),
+    )
+    queryClient.setQueriesData<InfiniteData<ProfilePage>>({ queryKey: profileListRootKey }, (data) =>
+      data && { ...data, pages: data.pages.map((page) => ({ ...page, items: update(page.items) })) },
+    )
+  }
 
   return useMutation({
     /** `following` é o estado ANTES do clique. */
@@ -51,6 +74,8 @@ export function useToggleFollow(handle: string) {
       // Atualiza os totais (inclusive o "seguindo" de quem clicou) e o feed home, que muda com quem se segue.
       void queryClient.invalidateQueries({ queryKey: followStatsRootKey })
       void queryClient.invalidateQueries({ queryKey: homeFeedKey })
+      void queryClient.invalidateQueries({ queryKey: discoveryRootKey })
+      void queryClient.invalidateQueries({ queryKey: profileListRootKey })
     },
   })
 }

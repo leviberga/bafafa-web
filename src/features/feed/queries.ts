@@ -12,6 +12,7 @@ import type { Engagement, PostThread, TimelinePage } from '../../lib/types'
 /** Todo feed do app começa com 'feed', então dá para atualizar ou invalidar todos de uma vez. */
 export const feedRootKey = ['feed'] as const
 export const homeFeedKey = ['feed', 'home'] as const
+export const exploreFeedKey = ['feed', 'explore'] as const
 export const userFeedKey = (handle: string) => ['feed', 'user', handle] as const
 /** O post aberto na página do post (não é um feed, por isso fica fora da raiz 'feed'). */
 export const threadRootKey = ['thread'] as const
@@ -26,6 +27,15 @@ export function useHomeFeed() {
   return useInfiniteQuery({
     queryKey: homeFeedKey,
     queryFn: ({ pageParam }) => timelineApi.home(pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+  })
+}
+
+export function useExploreFeed() {
+  return useInfiniteQuery({
+    queryKey: exploreFeedKey,
+    queryFn: ({ pageParam }) => timelineApi.explore(pageParam),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   })
