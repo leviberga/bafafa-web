@@ -1,5 +1,7 @@
 # Bafafá Web
 
+[![CI](https://github.com/leviberga/bafafa-web/actions/workflows/ci.yml/badge.svg)](https://github.com/leviberga/bafafa-web/actions/workflows/ci.yml)
+
 Front-end do [Bafafá](https://github.com/SEU-USUARIO/bafafa), uma rede social brasileira no estilo microblog. É uma aplicação de página única em **React + TypeScript**, que consome a API do backend (Spring Boot).
 
 ## Stack
@@ -11,7 +13,7 @@ Front-end do [Bafafá](https://github.com/SEU-USUARIO/bafafa), uma rede social b
 | Dados do servidor | TanStack Query (feed com paginação infinita e atualizações otimistas) |
 | Estilo | Tailwind CSS 4, com tokens de cor e fontes próprios |
 | Fontes | Bricolage Grotesque (interface) e Literata (texto dos posts), servidas localmente via Fontsource |
-| Testes | Vitest |
+| Testes | Vitest e Playwright |
 
 ## Como rodar
 
@@ -26,7 +28,13 @@ O app abre em `http://localhost:5173`. A porta é fixa (`strictPort`) porque o b
 
 Outros comandos: `npm run build` (checagem de tipos e build de produção), `npm run lint`, `npm test`.
 
+### Testes ponta a ponta
+
+Instale o navegador uma vez com `npx playwright install chromium` e execute `npm run test:e2e`. O Playwright inicia o Vite em `127.0.0.1:4173` e simula as respostas da API; o backend não é necessário. Em Linux, `npx playwright install --with-deps chromium` também instala as dependências do navegador.
+
 ## Decisões
+
+**CI independente do backend.** A cada push e pull request, o GitHub Actions instala as dependências pelo lockfile, executa lint, testes de unidade e componentes, build e o fluxo ponta a ponta no Chromium. O teste de navegador simula a API para verificar a navegação, o login e a curtida sem depender de serviços externos. Em falhas, o relatório do Playwright fica disponível como artefato por sete dias.
 
 **Sessão: access token em memória, refresh em cookie `HttpOnly`.** O access token (15 min) vive só numa variável do módulo `lib/api.ts`: não vai para `localStorage`, então um XSS não consegue levá-lo. O refresh token é um cookie `HttpOnly` que o JavaScript nem enxerga. Ao abrir o app, a sessão é restaurada pelo cookie; num `401`, o cliente renova e repete a requisição uma vez.
 
@@ -73,5 +81,6 @@ src/
 - [x] Navegação pública em perfis, posts e Explorar
 - [x] Feed Explorar, busca de pessoas, sugestões e listas de seguidores e seguindo
 - [ ] Notificações de erro (toasts) para falhas em curtir e repostar
-- [ ] Testes de componentes
+- [x] Testes de componentes e ponta a ponta
+- [x] CI no GitHub Actions
 - [ ] Deploy
